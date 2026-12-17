@@ -18,7 +18,7 @@ def procesar_xml(archivo):
         return None
 
     folio = root.attrib.get("Folio", "")
-    laboratorio = ""
+    emisor = ""
     uuid_nota = ""
     facturas_relacionadas = []
 
@@ -27,7 +27,7 @@ def procesar_xml(archivo):
         etiqueta = obtener_nombre_etiqueta(elemento.tag)
 
         if etiqueta == "Emisor":
-            laboratorio = elemento.attrib.get("Nombre", "")
+            emisor = elemento.attrib.get("Nombre", "")
         elif etiqueta == "TimbreFiscalDigital":
             uuid_nota = elemento.attrib.get("UUID", "")
         elif etiqueta == "CfdiRelacionado":
@@ -38,7 +38,7 @@ def procesar_xml(archivo):
     return {
         "Folio": folio,
         "UUID_Nota_Credito": uuid_nota,
-        "Laboratorio": laboratorio,
+        "Emisor": emisor,
         "Fecha": root.attrib.get("Fecha", ""),
         "Importe": root.attrib.get("Total", ""),
         "Factura_Relacionada": ", ".join(facturas_relacionadas),
@@ -65,7 +65,7 @@ def generar_excel(df, archivo_salida):
             ws.auto_filter.ref = ws.dimensions
         ws.freeze_panes = "A2"
 
-        # Los índices corresponden a las columnas Fecha (D) e Importe (E).
+        # Los indices corresponden a las columnas Fecha (D) e Importe (E).
         for celda in ws["D"][1:]:
             celda.number_format = "dd/mm/yyyy"
         for celda in ws["E"][1:]:
@@ -108,7 +108,7 @@ def main():
     columnas = [
         "Folio",
         "UUID_Nota_Credito",
-        "Laboratorio",
+        "Emisor",
         "Fecha",
         "Importe",
         "Factura_Relacionada",
